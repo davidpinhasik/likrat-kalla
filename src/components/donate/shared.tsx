@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { sendGTMEvent } from '@next/third-parties/google';
 import { AlertCircle, Loader2, Lock } from 'lucide-react';
 import type { Locale, PrayerName, PrayerReason } from '@/types/database';
 import type { DonationRequest, DonorDetails } from '@/types/donation';
@@ -253,6 +254,12 @@ export function useCheckout() {
       try {
         const result = await submitDonation(request);
         if (result.ok) {
+          // Donor is about to leave for the Lemaan Achai payment page.
+          sendGTMEvent({
+            event: 'begin_checkout',
+            donation_type: request.type,
+            locale: request.locale,
+          });
           setRedirecting(true);
           window.location.assign(result.redirectUrl);
           return;
